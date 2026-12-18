@@ -1,0 +1,6 @@
+{
+  "name": "Forja de Metal",
+  "description": "Santuario oscuro para fans del heavy metal, videojuegos tipo Souls y terror, cine de acción y miedo, y guitarra eléctrica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

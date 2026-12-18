@@ -1,0 +1,520 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Metal Mania', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #09090b;
+    color: #e4e4e7;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #09090b;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(185, 28, 28, 0.16), transparent 65%),
+      radial-gradient(circle at 18% 85%, rgba(197, 155, 67, 0.05), transparent 50%),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    letter-spacing: 0.01em;
+    min-height: 100dvh;
+  }
+
+  h1, h2, .font-metal {
+    font-family: var(--font-display);
+    letter-spacing: 0.03em;
+  }
+
+  .font-tab {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Textura de hierro forjado y resplandor de fragua */
+.forge-card {
+  background: linear-gradient(180deg, rgba(26, 26, 31, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+  border: 1px solid #2a2a32;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.forge-card:hover {
+  border-color: rgba(220, 38, 38, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(197, 155, 67, 0.12),
+    0 8px 28px -8px rgba(185, 28, 28, 0.28);
+}
+
+/* Parpadeo suave de antorcha sin saturar */
+@keyframes torchFlicker {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  25% { opacity: 0.92; transform: scale(1.03); }
+  50% { opacity: 0.65; transform: scale(0.98); }
+  75% { opacity: 0.88; transform: scale(1.02); }
+}
+
+.torch-glow {
+  animation: torchFlicker 5.5s ease-in-out infinite;
+}
+
+/* Transición de entrada al cambiar de sección en la Forja */
+@keyframes forgeSectionEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes forgeEmberSweep {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  35% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.05);
+  }
+}
+
+.forge-section-enter {
+  animation: forgeSectionEnter 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.forge-ember-sweep {
+  animation: forgeEmberSweep 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ============================================================================
+   Transición de entrada a la Forja: golpe de martillo + puertas de hierro
+   ============================================================================ */
+.forge-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.forge-gate__doors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  animation: forgeGateShake 400ms 130ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.forge-gate__door {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background-color: #0b0b0f;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0%, transparent 22%, rgba(255, 255, 255, 0.02) 50%, transparent 78%, rgba(255, 255, 255, 0.025) 100%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 7px);
+  will-change: transform;
+}
+
+.forge-gate__door--top {
+  top: 0;
+  background-color: #0c0c10;
+  box-shadow: 0 10px 40px -8px rgba(220, 38, 38, 0.55);
+  animation: forgeGateDoorTop 570ms cubic-bezier(0.62, 0, 0.82, 0.42) 520ms forwards;
+}
+
+.forge-gate__door--top::before,
+.forge-gate__door--bottom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Resplandor de fragua que se filtra por la grieta central */
+.forge-gate__door--top::before {
+  background: radial-gradient(ellipse 72% 60% at 50% 100%, rgba(220, 38, 38, 0.42) 0%, rgba(245, 158, 11, 0.16) 38%, transparent 72%);
+}
+
+.forge-gate__door--bottom {
+  bottom: 0;
+  background-color: #09090c;
+  box-shadow: 0 -10px 40px -8px rgba(220, 38, 38, 0.55);
+  animation: forgeGateDoorBottom 570ms cubic-bezier(0.62, 0, 0.82, 0.42) 520ms forwards;
+}
+
+.forge-gate__door--bottom::before {
+  background: radial-gradient(ellipse 72% 60% at 50% 0%, rgba(220, 38, 38, 0.42) 0%, rgba(245, 158, 11, 0.16) 38%, transparent 72%);
+}
+
+/* Borde interior incandescente de cada puerta */
+.forge-gate__door--top::after,
+.forge-gate__door--bottom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.95) 30%, #fff7ed 50%, rgba(251, 191, 36, 0.95) 70%, transparent);
+  box-shadow: 0 0 26px 7px rgba(239, 68, 68, 0.7);
+}
+
+.forge-gate__door--top::after {
+  bottom: 0;
+}
+
+.forge-gate__door--bottom::after {
+  top: 0;
+}
+
+.forge-gate__seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 2;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #f59e0b 18%, #fff7ed 50%, #f59e0b 82%, transparent);
+  box-shadow:
+    0 0 24px 6px rgba(239, 68, 68, 0.8),
+    0 0 70px 16px rgba(245, 158, 11, 0.45);
+  animation: forgeGateSeam 1080ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  pointer-events: none;
+}
+
+.forge-gate__flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 64vmin;
+  height: 64vmin;
+  margin: -32vmin 0 0 -32vmin;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 247, 237, 0.98) 0%, rgba(251, 191, 36, 0.9) 20%, rgba(239, 68, 68, 0.55) 46%, transparent 70%);
+  filter: blur(2px);
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: forgeGateFlash 520ms cubic-bezier(0.16, 1, 0.3, 1) 130ms both;
+  pointer-events: none;
+}
+
+.forge-gate__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12rem;
+  height: 12rem;
+  margin: -6rem 0 0 -6rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 26px rgba(239, 68, 68, 0.55), inset 0 0 18px rgba(239, 68, 68, 0.35);
+  opacity: 0;
+  animation: forgeGateRing 640ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  pointer-events: none;
+}
+
+.forge-gate__ring--b {
+  border-color: rgba(239, 68, 68, 0.7);
+  animation-delay: 210ms;
+  animation-duration: 700ms;
+}
+
+.forge-gate__sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.forge-gate__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size, 3px);
+  height: var(--size, 3px);
+  border-radius: 9999px;
+  background: var(--spark-color, #fbbf24);
+  box-shadow:
+    0 0 8px 2px var(--spark-color, #fbbf24),
+    0 0 16px 4px rgba(239, 68, 68, 0.55);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation-name: forgeSpark;
+  animation-timing-function: cubic-bezier(0.16, 0.84, 0.44, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.forge-gate__content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  animation: forgeGateContent 1080ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.forge-gate__anvil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6rem;
+  height: 5.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.forge-gate__anvil::after {
+  content: '';
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  width: 7rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #f59e0b 25%, #fff7ed 50%, #f59e0b 75%, transparent);
+  box-shadow: 0 0 24px 7px rgba(239, 68, 68, 0.7);
+  transform: translateX(-50%);
+  animation: forgeAnvilLine 1080ms ease-out both;
+}
+
+.forge-gate__hammer {
+  width: 3.4rem;
+  height: 3.4rem;
+  color: #fbbf24;
+  transform-origin: 68% 72%;
+  filter:
+    drop-shadow(0 0 16px rgba(239, 68, 68, 0.85))
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+  animation: forgeHammerStrike 540ms cubic-bezier(0.34, 1.4, 0.64, 1) 90ms both;
+  will-change: transform;
+}
+
+.forge-gate__title {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: #fef3c7;
+  text-shadow:
+    0 0 22px rgba(220, 38, 38, 0.85),
+    0 2px 0 rgba(0, 0, 0, 0.7);
+}
+
+.forge-gate__subtitle {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(251, 191, 36, 0.82);
+}
+
+@keyframes forgeGateDoorTop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -103%, 0);
+  }
+}
+
+@keyframes forgeGateDoorBottom {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 103%, 0);
+  }
+}
+
+@keyframes forgeGateShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(-4px, 2px, 0); }
+  28% { transform: translate3d(4px, -2px, 0); }
+  42% { transform: translate3d(-3px, -1px, 0); }
+  58% { transform: translate3d(3px, 2px, 0); }
+  74% { transform: translate3d(-2px, 1px, 0); }
+  88% { transform: translate3d(1px, -1px, 0); }
+}
+
+@keyframes forgeGateSeam {
+  0%, 10% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(0.55);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(1);
+  }
+  46% {
+    opacity: 0.9;
+    transform: translateY(-50%) scaleX(1);
+  }
+  78%, 100% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes forgeGateFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes forgeGateRing {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes forgeSpark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  9% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--mx, 0px)), calc(-50% + var(--my, 0px))) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(0.35);
+  }
+}
+
+@keyframes forgeGateContent {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+  11% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  58%, 100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.06);
+  }
+}
+
+@keyframes forgeHammerStrike {
+  0% {
+    opacity: 0;
+    transform: rotate(-54deg) translateY(-10px) scale(0.9);
+  }
+  14% {
+    opacity: 1;
+    transform: rotate(-54deg) translateY(-10px) scale(0.9);
+  }
+  30% {
+    transform: rotate(12deg) translateY(2px) scale(1.06);
+  }
+  42% {
+    transform: rotate(-8deg) translateY(0) scale(1);
+  }
+  54% {
+    transform: rotate(4deg);
+  }
+  66%, 100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes forgeAnvilLine {
+  0%, 12% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.2);
+  }
+  26% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.05);
+  }
+  45% {
+    opacity: 0.9;
+    transform: translateX(-50%) scaleX(1);
+  }
+  60%, 100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(1.3);
+  }
+}
+
+.forge-gate__content,
+.forge-gate__doors,
+.forge-gate__door,
+.forge-gate__seam,
+.forge-gate__flash,
+.forge-gate__ring,
+.forge-gate__spark {
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torch-glow {
+    animation: none;
+    opacity: 0.8;
+  }
+  .forge-card {
+    transition: none;
+  }
+  .forge-section-enter,
+  .forge-ember-sweep {
+    animation: none;
+  }
+  .forge-gate {
+    display: none;
+  }
+}
+
+/* Safe area padding para barra inferior en móvil */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
